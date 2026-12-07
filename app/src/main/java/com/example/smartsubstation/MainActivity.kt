@@ -20,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
 import com.example.smartsubstation.auth.AuthScreen
-
+import com.example.smartsubstation.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,19 +28,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SmartSubstationTheme {
-                var isAuthenticated by remember {
-                    mutableStateOf(false)
-                }
-
-                if (isAuthenticated) {
-                    SubstationScreen()
-                } else {
-                    AuthScreen(
-                        onLoginSuccess = {
-                            isAuthenticated = true
-                        }
-                    )
-                }
+                AppNavigation()
             }
         }
     }

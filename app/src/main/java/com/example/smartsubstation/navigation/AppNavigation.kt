@@ -1,0 +1,271 @@
+
+package com.example.smartsubstation.navigation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.smartsubstation.auth.AuthScreen
+import com.example.smartsubstation.forms.StationFormScreen
+import com.example.smartsubstation.ui.screens.SubstationMonitorScreen
+import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
+
+// Основна навігація між екранами застосунку.
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "auth"
+    ) {
+        composable("auth") {
+            AuthScreen(
+                onLoginSuccess = {
+                    navController.navigate("menu") {
+                        popUpTo("auth") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable("menu") {
+            MainMenuScreen(
+                onMonitorClick = { navController.navigate("monitor") },
+                onParametersClick = { navController.navigate("parameters") },
+                onInfoClick = { navController.navigate("info") },
+                onFormClick = { navController.navigate("form") },
+                onHistoryClick = { navController.navigate("history") }
+            )
+        }
+
+        composable("history") {
+            EnergyHistoryScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("monitor") {
+            SubstationMonitorScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("parameters") {
+            ParametersScreen(
+                onBack = { navController.popBackStack() },
+                onContinue = { name ->
+                    navController.navigate("details/$name")
+                }
+            )
+        }
+
+        composable(
+            route = "details/{stationName}",
+            arguments = listOf(
+                navArgument("stationName") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            DetailsScreen(
+                stationName = entry.arguments?.getString("stationName") ?: "",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("info") {
+            InfoScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("form") {
+            StationFormScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+// Головне меню застосунку.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainMenuScreen(
+    onMonitorClick: () -> Unit,
+    onParametersClick: () -> Unit,
+    onInfoClick: () -> Unit,
+    onFormClick: () -> Unit,
+    onHistoryClick: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("SmartSubstation") })
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Система керування підстанцією",
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Button(
+                onClick = onMonitorClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Моніторинг підстанції")
+            }
+
+            Button(
+                onClick = onHistoryClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Історія параметрів")
+            }
+
+            Button(
+                onClick = onParametersClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Параметри підстанції")
+            }
+
+            Button(
+                onClick = onFormClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Заповнити форму підстанції")
+            }
+
+            OutlinedButton(
+                onClick = onInfoClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Інформація про систему")
+            }
+        }
+    }
+}
+
+// Екран введення назви підстанції.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ParametersScreen(
+    onBack: () -> Unit,
+    onContinue: (String) -> Unit
+) {
+    val stationName = remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("Параметри підстанції") })
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = stationName.value,
+                onValueChange = { stationName.value = it },
+                label = { Text("Назва підстанції") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Button(
+                onClick = { onContinue(stationName.value) },
+                enabled = stationName.value.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Продовжити")
+            }
+
+            OutlinedButton(onClick = onBack) {
+                Text("Назад")
+            }
+        }
+    }
+}
+
+// Екран відображення отриманих даних.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailsScreen(
+    stationName: String,
+    onBack: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("Дані підстанції") })
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("Назва підстанції: $stationName")
+
+            OutlinedButton(onClick = onBack) {
+                Text("Назад")
+            }
+        }
+    }
+}
+
+// Інформаційний екран застосунку.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InfoScreen(onBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("Про застосунок") })
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("SmartSubstation")
+            Text("Застосунок для моніторингу та керування електричною підстанцією.")
+            Text("Індивідуальний варіант № 17")
+
+            OutlinedButton(onClick = onBack) {
+                Text("Назад")
+            }
+        }
+    }
+}
