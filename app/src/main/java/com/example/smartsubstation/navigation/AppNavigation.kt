@@ -24,7 +24,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+
+import androidx.compose.ui.platform.LocalContext
+
+import com.example.smartsubstation.auth.AuthManager
 import com.example.smartsubstation.auth.AuthScreen
+import com.example.smartsubstation.auth.TokenStorage
+import com.example.smartsubstation.auth.SecureResource
 import com.example.smartsubstation.forms.StationFormScreen
 import com.example.smartsubstation.ui.screens.SubstationMonitorScreen
 import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
@@ -33,16 +39,29 @@ import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+
+    val authManager = remember {
+        AuthManager(context.applicationContext)
+    }
+
+    val tokenStorage = remember {
+        TokenStorage(context.applicationContext)
+    }
 
     NavHost(
         navController = navController,
         startDestination = "auth"
     ) {
+
         composable("auth") {
             AuthScreen(
+                authManager = authManager,
                 onLoginSuccess = {
                     navController.navigate("menu") {
-                        popUpTo("auth") { inclusive = true }
+                        popUpTo("auth") {
+                            inclusive = true
+                        }
                     }
                 }
             )
@@ -50,29 +69,57 @@ fun AppNavigation() {
 
         composable("menu") {
             MainMenuScreen(
-                onMonitorClick = { navController.navigate("monitor") },
-                onParametersClick = { navController.navigate("parameters") },
-                onInfoClick = { navController.navigate("info") },
-                onFormClick = { navController.navigate("form") },
-                onHistoryClick = { navController.navigate("history") }
+                onMonitorClick = {
+                    navController.navigate("monitor")
+                },
+                onParametersClick = {
+                    navController.navigate("parameters")
+                },
+                onInfoClick = {
+                    navController.navigate("info")
+                },
+                onFormClick = {
+                    navController.navigate("form")
+                },
+                onHistoryClick = {
+                    navController.navigate("history")
+                },
+                onSecureClick = {
+                    navController.navigate("secure")
+                }
+            )
+        }
+
+        composable("secure") {
+            SecureResourceScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                tokenStorage = tokenStorage
             )
         }
 
         composable("history") {
             EnergyHistoryScreen(
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable("monitor") {
             SubstationMonitorScreen(
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable("parameters") {
             ParametersScreen(
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    navController.popBackStack()
+                },
                 onContinue = { name ->
                     navController.navigate("details/$name")
                 }
@@ -89,19 +136,25 @@ fun AppNavigation() {
         ) { entry ->
             DetailsScreen(
                 stationName = entry.arguments?.getString("stationName") ?: "",
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable("info") {
             InfoScreen(
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable("form") {
             StationFormScreen(
-                onBack = { navController.popBackStack() }
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
     }
@@ -115,11 +168,16 @@ fun MainMenuScreen(
     onParametersClick: () -> Unit,
     onInfoClick: () -> Unit,
     onFormClick: () -> Unit,
-    onHistoryClick: () -> Unit
+    onHistoryClick: () -> Unit,
+    onSecureClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("SmartSubstation") })
+            TopAppBar(
+                title = {
+                    Text("SmartSubstation")
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -168,6 +226,13 @@ fun MainMenuScreen(
             ) {
                 Text("Інформація про систему")
             }
+
+            Button(
+                onClick = onSecureClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Захищені дані підстанції")
+            }
         }
     }
 }
@@ -179,11 +244,17 @@ fun ParametersScreen(
     onBack: () -> Unit,
     onContinue: (String) -> Unit
 ) {
-    val stationName = remember { mutableStateOf("") }
+    val stationName = remember {
+        mutableStateOf("")
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Параметри підстанції") })
+            TopAppBar(
+                title = {
+                    Text("Параметри підстанції")
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -195,13 +266,19 @@ fun ParametersScreen(
         ) {
             OutlinedTextField(
                 value = stationName.value,
-                onValueChange = { stationName.value = it },
-                label = { Text("Назва підстанції") },
+                onValueChange = {
+                    stationName.value = it
+                },
+                label = {
+                    Text("Назва підстанції")
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
             Button(
-                onClick = { onContinue(stationName.value) },
+                onClick = {
+                    onContinue(stationName.value)
+                },
                 enabled = stationName.value.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -224,7 +301,11 @@ fun DetailsScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Дані підстанції") })
+            TopAppBar(
+                title = {
+                    Text("Дані підстанції")
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -249,7 +330,11 @@ fun DetailsScreen(
 fun InfoScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Про застосунок") })
+            TopAppBar(
+                title = {
+                    Text("Про застосунок")
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -262,6 +347,49 @@ fun InfoScreen(onBack: () -> Unit) {
             Text("SmartSubstation")
             Text("Застосунок для моніторингу та керування електричною підстанцією.")
             Text("Індивідуальний варіант № 17")
+
+            OutlinedButton(onClick = onBack) {
+                Text("Назад")
+            }
+        }
+    }
+}
+
+// Екран доступу до захищеного ресурсу.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SecureResourceScreen(
+    onBack: () -> Unit,
+    tokenStorage: TokenStorage
+) {
+    val resource = remember(tokenStorage) {
+        SecureResource(tokenStorage)
+    }
+
+    val result = remember(tokenStorage) {
+        resource.getSubstationData()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Захищений ресурс")
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = result,
+                style = MaterialTheme.typography.bodyLarge
+            )
 
             OutlinedButton(onClick = onBack) {
                 Text("Назад")

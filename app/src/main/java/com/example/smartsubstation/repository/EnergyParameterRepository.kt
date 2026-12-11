@@ -1,35 +1,42 @@
 package com.example.smartsubstation.repository
 
 import com.example.smartsubstation.database.EnergyParameter
-import com.example.smartsubstation.database.EnergyParameterDao
+import com.example.smartsubstation.datasource.LocalEnergyParameterDataSource
+import com.example.smartsubstation.datasource.RemoteEnergyParameterDataSource
 import kotlinx.coroutines.flow.Flow
 
-// Репозиторій забезпечує взаємодію між ViewModel та базою даних.
+// Repository об'єднує локальне та віддалене джерела даних.
 class EnergyParameterRepository(
-    private val dao: EnergyParameterDao
+    private val localDataSource: LocalEnergyParameterDataSource,
+    private val remoteDataSource: RemoteEnergyParameterDataSource
 ) {
 
-    // Отримання всіх енергетичних параметрів.
     val allParameters: Flow<List<EnergyParameter>> =
-        dao.getAllParameters()
+        localDataSource.allParameters
 
-    // Додавання нового запису.
     suspend fun insert(parameter: EnergyParameter) {
-        dao.insert(parameter)
+        localDataSource.insert(parameter)
     }
 
-    // Оновлення запису.
     suspend fun update(parameter: EnergyParameter) {
-        dao.update(parameter)
+        localDataSource.update(parameter)
     }
 
-    // Видалення запису.
     suspend fun delete(parameter: EnergyParameter) {
-        dao.delete(parameter)
+        localDataSource.delete(parameter)
     }
 
-    // Пошук записів за напругою.
     fun getByVoltage(voltage: Double): Flow<List<EnergyParameter>> {
-        return dao.getByVoltage(voltage)
+        return localDataSource.getByVoltage(voltage)
+    }
+
+    // Отримання списку параметрів із REST API.
+    suspend fun getRemoteParameters(): List<EnergyParameter> {
+        return remoteDataSource.getParameters()
+    }
+
+    // Отримання одного параметра із REST API за ID.
+    suspend fun getRemoteParameterById(id: Int): EnergyParameter {
+        return remoteDataSource.getParameterById(id)
     }
 }

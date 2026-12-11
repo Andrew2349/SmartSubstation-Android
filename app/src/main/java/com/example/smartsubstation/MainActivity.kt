@@ -21,10 +21,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
 import com.example.smartsubstation.auth.AuthScreen
 import com.example.smartsubstation.navigation.AppNavigation
-
+import com.example.smartsubstation.network.AuthRetrofitClient
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        AuthRetrofitClient.initialize(applicationContext)
 
         setContent {
             SmartSubstationTheme {

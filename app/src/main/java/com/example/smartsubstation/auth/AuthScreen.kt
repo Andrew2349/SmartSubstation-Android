@@ -6,14 +6,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
 fun AuthScreen(
+    authManager: AuthManager,
     onLoginSuccess: () -> Unit
 ) {
+    val context = LocalContext.current
+    val authManager = remember {
+        AuthManager(context)
+    }
+
     var isRegistration by remember { mutableStateOf(false) }
 
     var username by remember { mutableStateOf("") }
@@ -24,6 +31,7 @@ fun AuthScreen(
     var message by remember { mutableStateOf("") }
     var registeredUsername by remember { mutableStateOf("") }
     var registeredPassword by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -86,7 +94,6 @@ fun AuthScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-
             onClick = {
                 message = if (isRegistration) {
                     when {
@@ -121,14 +128,17 @@ fun AuthScreen(
                         password == registeredPassword &&
                         registeredUsername.isNotEmpty()
                     ) {
-                        onLoginSuccess()
-                        ""
+                        if (authManager.login(username.trim(), password)) {
+                            onLoginSuccess()
+                            ""
+                        } else {
+                            "Помилка авторизації"
+                        }
                     } else {
                         "Невірний логін або пароль"
                     }
                 }
-            }
-            ,
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
