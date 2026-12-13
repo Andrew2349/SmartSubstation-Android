@@ -63,4 +63,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.gson)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

@@ -24,7 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-
+import com.example.smartsubstation.maps.SubstationMapScreen
 import androidx.compose.ui.platform.LocalContext
 
 import com.example.smartsubstation.auth.AuthManager
@@ -34,7 +34,12 @@ import com.example.smartsubstation.auth.SecureResource
 import com.example.smartsubstation.forms.StationFormScreen
 import com.example.smartsubstation.ui.screens.SubstationMonitorScreen
 import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
-
+import com.example.smartsubstation.flow.SubstationFlowScreen
+import com.example.smartsubstation.flow.SubstationAdvancedScreen
+import com.example.smartsubstation.objects.EnergyObject
+import com.example.smartsubstation.objects.EnergyObjectsScreen
+import com.example.smartsubstation.objects.EnergyObjectDetailsScreen
+import com.example.smartsubstation.objects.EnergyObjectRepository
 // Основна навігація між екранами застосунку.
 @Composable
 fun AppNavigation() {
@@ -86,7 +91,20 @@ fun AppNavigation() {
                 },
                 onSecureClick = {
                     navController.navigate("secure")
+                },
+                onFlowClick = {
+                    navController.navigate("flow")
+                },
+                onAdvancedClick = {
+                    navController.navigate("advanced")
+                },
+                onObjectsClick = {
+                    navController.navigate("objects")
+                },
+                onMapClick = {
+                    navController.navigate("map")
                 }
+
             )
         }
 
@@ -99,12 +117,21 @@ fun AppNavigation() {
             )
         }
 
+        composable("flow") {
+            SubstationFlowScreen()
+        }
+        composable("advanced") {
+            SubstationAdvancedScreen()
+        }
         composable("history") {
             EnergyHistoryScreen(
                 onBack = {
                     navController.popBackStack()
                 }
             )
+        }
+        composable("map") {
+            SubstationMapScreen()
         }
 
         composable("monitor") {
@@ -125,6 +152,7 @@ fun AppNavigation() {
                 }
             )
         }
+
 
         composable(
             route = "details/{stationName}",
@@ -157,6 +185,28 @@ fun AppNavigation() {
                 }
             )
         }
+        composable("objects") {
+            EnergyObjectsScreen(
+                onObjectClick = { energyObject ->
+                    navController.navigate("object_details/${energyObject.id}")
+                }
+            )
+        }
+
+        composable("object_details/{objectId}") { backStackEntry ->
+            val objectId = backStackEntry.arguments
+                ?.getString("objectId")?.toIntOrNull()
+
+            val energyObject = EnergyObjectRepository.objects
+                .find { it.id == objectId }
+
+            if (energyObject != null) {
+                EnergyObjectDetailsScreen(
+                    energyObject = energyObject,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+        }
     }
 }
 
@@ -169,7 +219,11 @@ fun MainMenuScreen(
     onInfoClick: () -> Unit,
     onFormClick: () -> Unit,
     onHistoryClick: () -> Unit,
-    onSecureClick: () -> Unit
+    onSecureClick: () -> Unit,
+    onFlowClick: () -> Unit,
+    onAdvancedClick: () -> Unit,
+    onObjectsClick: () -> Unit,
+    onMapClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -233,6 +287,32 @@ fun MainMenuScreen(
             ) {
                 Text("Захищені дані підстанції")
             }
+            Button(
+                onClick = onFlowClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Моніторинг Flow")
+            }
+
+            Button(
+                onClick = onAdvancedClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Розширений моніторинг")
+            }
+            Button(
+                onClick = onObjectsClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Об'єкти підстанції")
+            }
+            Button(
+                onClick = onMapClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Карта енергетичних об'єктів")
+            }
+
         }
     }
 }
