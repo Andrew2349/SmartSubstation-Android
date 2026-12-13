@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,7 +26,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.smartsubstation.maps.SubstationMapScreen
 import androidx.compose.ui.platform.LocalContext
 
 import com.example.smartsubstation.auth.AuthManager
@@ -36,10 +37,15 @@ import com.example.smartsubstation.ui.screens.SubstationMonitorScreen
 import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
 import com.example.smartsubstation.flow.SubstationFlowScreen
 import com.example.smartsubstation.flow.SubstationAdvancedScreen
+import com.example.smartsubstation.maps.SubstationMapScreen
+import com.example.smartsubstation.sensors.SensorMonitoringScreen
+import com.example.smartsubstation.notifications.SubstationNotificationsScreen
+import com.example.smartsubstation.charts.EnergyChartsScreen
 import com.example.smartsubstation.objects.EnergyObject
 import com.example.smartsubstation.objects.EnergyObjectsScreen
 import com.example.smartsubstation.objects.EnergyObjectDetailsScreen
 import com.example.smartsubstation.objects.EnergyObjectRepository
+
 // Основна навігація між екранами застосунку.
 @Composable
 fun AppNavigation() {
@@ -103,8 +109,16 @@ fun AppNavigation() {
                 },
                 onMapClick = {
                     navController.navigate("map")
+                },
+                onSensorsClick = {
+                    navController.navigate("sensors")
+                },
+                onNotificationsClick = {
+                    navController.navigate("notifications")
+                },
+                onChartsClick = {
+                    navController.navigate("charts")
                 }
-
             )
         }
 
@@ -120,9 +134,11 @@ fun AppNavigation() {
         composable("flow") {
             SubstationFlowScreen()
         }
+
         composable("advanced") {
             SubstationAdvancedScreen()
         }
+
         composable("history") {
             EnergyHistoryScreen(
                 onBack = {
@@ -130,8 +146,21 @@ fun AppNavigation() {
                 }
             )
         }
+
         composable("map") {
             SubstationMapScreen()
+        }
+
+        composable("sensors") {
+            SensorMonitoringScreen()
+        }
+
+        composable("notifications") {
+            SubstationNotificationsScreen()
+        }
+
+        composable("charts") {
+            EnergyChartsScreen()
         }
 
         composable("monitor") {
@@ -152,7 +181,6 @@ fun AppNavigation() {
                 }
             )
         }
-
 
         composable(
             route = "details/{stationName}",
@@ -185,6 +213,7 @@ fun AppNavigation() {
                 }
             )
         }
+
         composable("objects") {
             EnergyObjectsScreen(
                 onObjectClick = { energyObject ->
@@ -203,7 +232,9 @@ fun AppNavigation() {
             if (energyObject != null) {
                 EnergyObjectDetailsScreen(
                     energyObject = energyObject,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
                 )
             }
         }
@@ -223,7 +254,10 @@ fun MainMenuScreen(
     onFlowClick: () -> Unit,
     onAdvancedClick: () -> Unit,
     onObjectsClick: () -> Unit,
-    onMapClick: () -> Unit
+    onMapClick: () -> Unit,
+    onSensorsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onChartsClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -238,6 +272,7 @@ fun MainMenuScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -287,6 +322,7 @@ fun MainMenuScreen(
             ) {
                 Text("Захищені дані підстанції")
             }
+
             Button(
                 onClick = onFlowClick,
                 modifier = Modifier.fillMaxWidth()
@@ -300,12 +336,14 @@ fun MainMenuScreen(
             ) {
                 Text("Розширений моніторинг")
             }
+
             Button(
                 onClick = onObjectsClick,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Об'єкти підстанції")
             }
+
             Button(
                 onClick = onMapClick,
                 modifier = Modifier.fillMaxWidth()
@@ -313,6 +351,26 @@ fun MainMenuScreen(
                 Text("Карта енергетичних об'єктів")
             }
 
+            Button(
+                onClick = onSensorsClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Моніторинг датчиків")
+            }
+
+            Button(
+                onClick = onNotificationsClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Сповіщення підстанції")
+            }
+
+            Button(
+                onClick = onChartsClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Аналітика енергоспоживання")
+            }
         }
     }
 }
