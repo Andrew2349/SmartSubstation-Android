@@ -1,6 +1,7 @@
 
 package com.example.smartsubstation.sensors
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -25,15 +26,27 @@ fun SensorGauge(
     value: Float?,
     modifier: Modifier = Modifier,
     maxValue: Float = 20f,
-    gaugeColor: Color = Color(0xFF50638F),
     gaugeSize: Dp = 180.dp
 ) {
-    val progress = ((value ?: 0f) / maxValue).coerceIn(0f, 1f)
+    val currentValue = value ?: 0f
+    val progress = (currentValue / maxValue).coerceIn(0f, 1f)
+
+    val targetColor = when {
+        currentValue < 7f -> Color(0xFF4CAF50)
+        currentValue < 14f -> Color(0xFFFF9800)
+        else -> Color(0xFFE53935)
+    }
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 500),
-        label = "SensorGaugeAnimation"
+        label = "SensorGaugeProgress"
+    )
+
+    val animatedColor by animateColorAsState(
+        targetValue = targetColor,
+        animationSpec = tween(durationMillis = 500),
+        label = "SensorGaugeColor"
     )
 
     Box(
@@ -48,21 +61,15 @@ fun SensorGauge(
                 startAngle = 135f,
                 sweepAngle = 270f,
                 useCenter = false,
-                style = Stroke(
-                    width = strokeWidth,
-                    cap = StrokeCap.Round
-                )
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
             drawArc(
-                color = gaugeColor,
+                color = animatedColor,
                 startAngle = 135f,
                 sweepAngle = 270f * animatedProgress,
                 useCenter = false,
-                style = Stroke(
-                    width = strokeWidth,
-                    cap = StrokeCap.Round
-                )
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
         }
 

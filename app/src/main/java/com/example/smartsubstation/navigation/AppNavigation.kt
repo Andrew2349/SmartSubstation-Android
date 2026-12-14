@@ -35,6 +35,10 @@ import com.example.smartsubstation.auth.SecureResource
 import com.example.smartsubstation.forms.StationFormScreen
 import com.example.smartsubstation.ui.screens.SubstationMonitorScreen
 import com.example.smartsubstation.ui.screens.EnergyHistoryScreen
+import com.example.smartsubstation.ui.screens.StationHistoryScreen
+import com.example.smartsubstation.ui.screens.StationMediaScreen
+import com.example.smartsubstation.ui.screens.PdfReportScreen
+import com.example.smartsubstation.ui.screens.DeviceMonitoringScreen
 import com.example.smartsubstation.flow.SubstationFlowScreen
 import com.example.smartsubstation.flow.SubstationAdvancedScreen
 import com.example.smartsubstation.maps.SubstationMapScreen
@@ -118,6 +122,18 @@ fun AppNavigation() {
                 },
                 onChartsClick = {
                     navController.navigate("charts")
+                },
+                onStationHistoryClick = {
+                    navController.navigate("station_history")
+                },
+                onStationMediaClick = {
+                    navController.navigate("station_media")
+                },
+                onPdfReportClick = {
+                    navController.navigate("pdf_report")
+                },
+                onDeviceMonitoringClick = {
+                    navController.navigate("device_monitoring")
                 }
             )
         }
@@ -161,6 +177,34 @@ fun AppNavigation() {
 
         composable("charts") {
             EnergyChartsScreen()
+        }
+
+        composable("station_history") {
+            StationHistoryScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable("station_media") {
+            StationMediaScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable("pdf_report") {
+            PdfReportScreen()
+        }
+
+        composable("device_monitoring") {
+            DeviceMonitoringScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable("monitor") {
@@ -257,7 +301,11 @@ fun MainMenuScreen(
     onMapClick: () -> Unit,
     onSensorsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onChartsClick: () -> Unit
+    onChartsClick: () -> Unit,
+    onStationHistoryClick: () -> Unit,
+    onStationMediaClick: () -> Unit,
+    onPdfReportClick: () -> Unit,
+    onDeviceMonitoringClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -370,6 +418,34 @@ fun MainMenuScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Аналітика енергоспоживання")
+            }
+
+            Button(
+                onClick = onStationHistoryClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Історія показників JSON")
+            }
+
+            Button(
+                onClick = onStationMediaClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Фотографії та документи")
+            }
+
+            Button(
+                onClick = onPdfReportClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Генерація PDF-звіту")
+            }
+
+            Button(
+                onClick = onDeviceMonitoringClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Моніторинг ресурсів пристрою")
             }
         }
     }

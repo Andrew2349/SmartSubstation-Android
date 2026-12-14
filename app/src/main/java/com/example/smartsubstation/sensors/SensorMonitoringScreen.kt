@@ -38,6 +38,23 @@ fun SensorMonitoringScreen() {
         }
     }
 
+    val vibration = sensorData.vibration
+    val light = sensorData.light
+
+    val vibrationLevel = when {
+        vibration == null -> "Очікування даних..."
+        vibration < 7f -> "Рівень вібрації: низький"
+        vibration < 14f -> "Рівень вібрації: помірний"
+        else -> "Рівень вібрації: високий"
+    }
+
+    val vibrationColor = when {
+        vibration == null -> Color.Gray
+        vibration < 7f -> Color(0xFF4CAF50)
+        vibration < 14f -> Color(0xFFFF9800)
+        else -> Color(0xFFE53935)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,15 +85,20 @@ fun SensorMonitoringScreen() {
                 )
 
                 Text(
-                    text = sensorData.vibration?.let {
+                    text = vibration?.let {
                         "Показник: %.2f м/с²".format(it)
                     } ?: "Очікування даних..."
                 )
 
                 SensorGauge(
-                    value = sensorData.vibration,
-                    gaugeColor = Color(0xFF50638F),
+                    value = vibration,
                     gaugeSize = 180.dp
+                )
+
+                Text(
+                    text = vibrationLevel,
+                    color = vibrationColor,
+                    style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
@@ -94,14 +116,16 @@ fun SensorMonitoringScreen() {
                 containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
                 Text(
                     text = "Датчик освітленості",
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
-                    text = sensorData.light?.let {
+                    text = light?.let {
                         "Освітленість: %.2f люкс".format(it)
                     } ?: "Очікування даних..."
                 )
